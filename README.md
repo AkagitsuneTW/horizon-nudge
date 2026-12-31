@@ -1,63 +1,90 @@
 # horizon-nudge
 
-在 Mac 上透過原生滑鼠事件維持 Horizon 遠端桌面活動的工具。
-使用 Node.js、TypeScript、React、Ink 與 Commander；Swift 輔助程式呼叫 macOS Core Graphics API。
-所有程式都在 Mac 執行，遠端 Windows 不需安裝程式。
+[![Platform: macOS](https://img.shields.io/badge/platform-macOS-555555?logo=apple)](#macos-permissions)
+[![Node.js: 22.12.0 or later](https://img.shields.io/badge/Node.js-%3E%3D22.12.0-339933?logo=nodedotjs&logoColor=white)](#install-or-update-the-global-cli)
+[![Report a GitHub issue](https://img.shields.io/badge/GitHub-report%20an%20issue-181717?logo=github)](https://github.com/AkagitsuneTW/horizon-nudge/issues)
 
-需要 macOS、Node.js 22.12.0 以上、互動式終端機及 Xcode Command Line Tools。
-若尚未安裝編譯工具，先執行 `xcode-select --install`。
+- **English**
+- [🇹🇼 繁體中文](docs/README.zh-TW.md)
+
+Keep a Horizon remote desktop active by sending native mouse events from your Mac. The CLI uses Node.js, TypeScript, React, Ink, and Commander. A Swift helper calls the macOS Core Graphics API. Everything runs on the Mac, so the remote Windows machine requires no installation.
+
+> This is a personal experiment. You may encounter bugs or unexpected behavior.
+> If you find a problem, please report it on [GitHub Issues](https://github.com/AkagitsuneTW/horizon-nudge/issues) and include the steps to reproduce it, what you expected, and what happened.
+
+You’ll need macOS, Node.js 22.12.0 or later, an interactive terminal, and Xcode Command Line Tools. If the tools are missing, run `xcode-select --install`.
 
 ```bash
 npm install
 npm run dev
 ```
 
-首次執行會自動編譯原生輔助程式；原始碼未變更時會重用已編譯的程式。
+The first run builds the native helper. Subsequent runs reuse the build while the helper source stays unchanged.
 
-## 使用方式
+## Install or update the global CLI
 
-1. 啟動時預設暫停，按空白鍵開始。
-2. 切換到 Horizon 遠端桌面，把游標留在遠端桌面內容區域。
-3. 預設每 60 秒嘗試移動游標 1 個座標點，50 毫秒後回到原位。
-4. 需要暫停時，切回 TUI 按空白鍵；按 `q` 或 `Ctrl+C` 離開。
-
-自訂間隔（5–3600 秒）：
+Switch to the branch you want to install and run these commands from the project directory. Use the same steps to update an existing installation.
 
 ```bash
-npm run dev -- --interval 60
+npm install
+npm pack
+npm install -g ./horizon-nudge-0.1.0.tgz
+horizon-nudge --help
 ```
 
-只有以下條件皆成立才會送出事件：
+`npm pack` runs `npm run build` and packages the compiled CLI and Swift helper. If the package version changes, use the filename printed by `npm pack`.
 
-- Horizon Client 或 Horizon Protocol 位於前景。
-- 游標位於 Horizon 視窗內，避開標題列與邊界，且沒有其他視窗遮擋游標。
-- Mac 最近沒有鍵盤、滑鼠或捲動活動，閒置時間至少達到設定間隔。
-- 沒有按住滑鼠按鈕、鍵盤按鍵或修飾鍵，且 Mac 未鎖定。
+After installation, run `horizon-nudge` from any directory. To customize its behavior, run `horizon-nudge --interval 60 --distance 12 --hold 500`.
 
-不符合條件時每秒重新檢查，不會自動搶回焦點。暫停會停止排程並中止進行中的輔助程序，繼續時重新倒數。
-若微幅移動後使用者自行移動游標或切換應用程式，會省略回到原位，避免拉回游標。
+## Usage
 
-## Mac 權限
+1. The tool starts paused. Press Space to start.
+2. Switch to your Horizon remote desktop and keep the pointer inside the desktop area.
+3. By default, the tool attempts a 12-point move every 60 seconds. It moves in four steps, holds for about 500 milliseconds, and returns in steps.
+4. To pause, switch back to the terminal interface and press Space. Press `q` or `Ctrl+C` to quit.
 
-首次嘗試移動時會檢查「輔助使用」權限，缺少權限會提示並自動暫停。
-到「系統設定 → 隱私權與安全性 → 輔助使用」，授權啟動此工具的終端機，或依系統顯示授權 `horizon-mouse`。
-需要手動加入輔助程式時，其位置為本專案的 `native/bin/horizon-mouse`。
-授權後重新開啟終端機／工具，再按空白鍵開始。原生程式重新編譯後，可能需要重新授權。
+You can set the interval (5–3,600 seconds), distance (1–100 points), and hold time (50–2,000 milliseconds).
 
-只檢查權限、前景與游標條件，不移動滑鼠也不觸發權限提示：
+```bash
+npm run dev -- --interval 60 --distance 12 --hold 500
+```
+
+The tool sends mouse events only when all of these conditions are met.
+
+- Horizon Client or Horizon Protocol is the foreground app.
+- The pointer is inside the Horizon window, clear of the title bar and edges, and the window is unobstructed at the pointer.
+- The Mac has had no keyboard, mouse, or scroll activity for at least the configured interval.
+- The Mac is unlocked and all mouse buttons, keys, and modifier keys are released.
+
+If any condition fails, the tool checks again every second without changing focus. Pausing stops the timer and cancels any helper process in progress. Resuming restarts the countdown.
+
+The tool checks the pointer position after each step. If the pointer moves unexpectedly, other input is detected, or the foreground window changes, it stops the current movement and may leave the pointer partway along its path.
+
+## macOS permissions
+
+The helper checks for Accessibility permission on the first move attempt. If permission is missing, the tool prompts you and pauses.
+
+Open **System Settings → Privacy & Security → Accessibility**. Grant access to the terminal app you use to launch the tool, or to `horizon-mouse` if macOS lists it. For a local build, the helper is at `native/bin/horizon-mouse`. For a global installation, run `npm root -g` to find the global package directory. The helper is at `horizon-nudge/native/bin/horizon-mouse` inside that directory.
+
+After granting access, restart the terminal or tool and press Space to start. Rebuilding the helper may require granting access again.
+
+The diagnostic command checks permissions, the foreground app, and the pointer location without moving the pointer or prompting for permission.
 
 ```bash
 npm run doctor
 ```
 
-## 限制與實測
+## Limitations and testing
 
-TUI 的「已送出」表示 Mac 已呼叫事件 API，不代表 Horizon 或遠端 Windows 已接收。
-請在正常遠端工作階段實測超過原本的閒置時間；此工具無法確認或解除遠端鎖定，也無法保證避開 Horizon 的強制工作階段逾時。
-Horizon 連線清單和遠端桌面可能使用同一應用程式，工具不能辨識視窗內容，因此請確實停留在已連線的遠端桌面。
-此工具不隱藏輸入行為；使用時應符合公司允許的遠端連線方式。
+The terminal interface counts events posted through the macOS API. Delivery to Horizon or the remote Windows machine is unverified.
 
-## 開發與驗證
+Test in a normal remote desktop session for longer than the usual idle timeout. The tool cannot detect or clear a remote lock, and Horizon session timeouts can still apply.
+
+The Horizon connection list and the remote desktop may share the same app. Keep the pointer over the connected desktop because the tool cannot distinguish the contents of those windows.
+
+The tool sends visible mouse input. Follow your organization’s remote access policies when using it.
+
+## Development and verification
 
 ```bash
 npm run typecheck
@@ -67,11 +94,11 @@ npm start
 npm run dev -- --help
 ```
 
-- `src/index.ts`：Commander 入口與 Ink 啟動。
-- `src/ui/App.tsx`：介面與快捷鍵。
-- `src/keep-awake.ts`：排程、取消、錯誤處理與子程序管理。
-- `native/MouseHelper.swift`：權限、前景、閒置與游標檢查，以及滑鼠事件。
-- `scripts/build-native.mjs`：原生編譯與快取。
-- `tests/keep-awake.test.ts`：排程與停止行為測試，不會實際移動滑鼠。
+- `src/index.ts` defines the Commander CLI and starts Ink.
+- `src/ui/App.tsx` implements the terminal interface and keyboard shortcuts.
+- `src/keep-awake.ts` handles scheduling, cancellation, errors, and the helper process.
+- `native/MouseHelper.swift` checks permissions, focus, idle time, and pointer location, then sends mouse events.
+- `scripts/build-native.mjs` builds and caches the native helper.
+- `tests/keep-awake.test.ts` tests scheduling and stopping without moving the pointer.
 
-`native/bin/` 與 `native/.build/` 是本機產物，不提交 Git。編譯後以 `npm start -- --interval 60` 執行。
+Git ignores the local build outputs in `native/bin/` and `native/.build/`. After building, run the CLI with `npm start -- --interval 60`.

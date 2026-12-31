@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Box, Text, useApp, useInput } from 'ink';
-import { KeepAwake } from '../keep-awake.js';
+import { KeepAwake, moveMouse } from '../keep-awake.js';
 import type { Snapshot } from '../keep-awake.js';
 
-export function App({ interval }: { interval: number }) {
+export function App({ interval, distance, hold }: { interval: number; distance: number; hold: number }) {
   const { exit } = useApp();
   const [state, setState] = useState<Snapshot>({ running: false, count: 0, message: '按空白鍵開始，然後切換到 Horizon 遠端桌面。', remaining: 0, lastMoved: null, error: false });
-  const [service] = useState(() => new KeepAwake(interval, setState));
+  const [service] = useState(() => new KeepAwake(interval, setState, (idle, signal) => moveMouse(idle, signal, distance, hold)));
 
   const quit = () => {
     service.stop();
@@ -44,6 +44,7 @@ export function App({ interval }: { interval: number }) {
       <Box marginTop={1} flexDirection="column">
         <Text>狀態：<Text color={state.running ? 'green' : 'yellow'}>{state.running ? '已啟用' : '已暫停'}</Text></Text>
         <Text>移動間隔／最少閒置：{interval} 秒</Text>
+        <Text>移動 {distance} 點，停留 {hold} 毫秒</Text>
         <Text>下次檢查：{state.running ? (state.remaining > 0 ? `${state.remaining} 秒` : '等待符合移動條件') : '—'}</Text>
         <Text>已送出：{state.count} 次　上次：{state.lastMoved ?? '—'}</Text>
       </Box>

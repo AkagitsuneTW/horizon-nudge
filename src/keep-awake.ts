@@ -10,13 +10,13 @@ export interface MouseResult {
 
 export type MoveMouse = (idleSeconds: number, signal: AbortSignal) => Promise<MouseResult>;
 
-export const moveMouse: MoveMouse = (idleSeconds, signal) => new Promise((resolve, reject) => {
+export const moveMouse = (idleSeconds: number, signal: AbortSignal, distance = 12, hold = 500) => new Promise<MouseResult>((resolve, reject) => {
   if (process.platform !== 'darwin') {
     reject(new Error('此功能僅支援 macOS。'));
     return;
   }
   const binary = fileURLToPath(new URL('../native/bin/horizon-mouse', import.meta.url));
-  execFile(binary, ['--move', String(idleSeconds)], { signal, timeout: 5000, maxBuffer: 16_384 }, (error, stdout) => {
+  execFile(binary, ['--move', String(idleSeconds), String(distance), String(hold)], { signal, timeout: 5000, maxBuffer: 16_384 }, (error, stdout) => {
     if (error) {
       reject(new Error(error.code === 'ENOENT' ? '找不到 Mac 輔助程式，請執行 npm run native:build。' : error.message));
       return;
