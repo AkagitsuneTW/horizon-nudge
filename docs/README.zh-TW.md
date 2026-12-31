@@ -1,6 +1,7 @@
 # horizon-nudge
 
-[English](../README.md)
+- [English](../README.md)
+- **🇹🇼 繁體中文**
 
 在 Mac 上透過原生滑鼠事件維持 Horizon 遠端桌面活動的工具。
 使用 Node.js、TypeScript、React、Ink 與 Commander；Swift 輔助程式呼叫 macOS Core Graphics API。

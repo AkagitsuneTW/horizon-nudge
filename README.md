@@ -1,6 +1,11 @@
 # horizon-nudge
 
-[繁體中文](docs/README.zh-TW.md)
+[![Platform: macOS](https://img.shields.io/badge/platform-macOS-555555?logo=apple)](#macos-permissions)
+[![Node.js: 22.12.0 or later](https://img.shields.io/badge/Node.js-%3E%3D22.12.0-339933?logo=nodedotjs&logoColor=white)](#install-or-update-the-global-cli)
+[![Report a GitHub issue](https://img.shields.io/badge/GitHub-report%20an%20issue-181717?logo=github)](https://github.com/AkagitsuneTW/horizon-nudge/issues)
+
+- **English**
+- [🇹🇼 繁體中文](docs/README.zh-TW.md)
 
 Keep a Horizon remote desktop active by sending native mouse events from your Mac. The CLI uses Node.js, TypeScript, React, Ink, and Commander. A Swift helper calls the macOS Core Graphics API. Everything runs on the Mac, so the remote Windows machine requires no installation.
 
