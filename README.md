@@ -4,6 +4,9 @@
 使用 Node.js、TypeScript、React、Ink 與 Commander；Swift 輔助程式呼叫 macOS Core Graphics API。
 所有程式都在 Mac 執行，遠端 Windows 不需安裝程式。
 
+> 這是個人實驗專案，使用時可能遇到程式錯誤或不符合預期的結果。
+> 如果發現問題，歡迎到 [GitHub Issues](https://github.com/AkagitsuneTW/horizon-nudge/issues) 回報，並附上重現步驟、預期行為與實際結果。
+
 需要 macOS、Node.js 22.12.0 以上、互動式終端機及 Xcode Command Line Tools。
 若尚未安裝編譯工具，先執行 `xcode-select --install`。
 
@@ -13,6 +16,21 @@ npm run dev
 ```
 
 首次執行會自動編譯原生輔助程式；原始碼未變更時會重用已編譯的程式。
+
+## 安裝或更新全域 CLI
+
+切換到要安裝的分支後，在專案目錄執行以下指令。更新時也使用相同步驟。
+
+```bash
+npm install
+npm pack
+npm install -g ./horizon-nudge-0.1.0.tgz
+horizon-nudge --help
+```
+
+`npm pack` 會先執行 `npm run build`，再將編譯後的 CLI 和 Swift 輔助程式打包。如果套件版本已變更，請使用 `npm pack` 輸出的檔名。
+
+安裝後可在任意目錄執行 `horizon-nudge`。若要指定參數，可執行 `horizon-nudge --interval 60 --distance 12 --hold 500`。
 
 ## 使用方式
 
@@ -41,7 +59,7 @@ npm run dev -- --interval 60 --distance 12 --hold 500
 
 首次嘗試移動時會檢查「輔助使用」權限，缺少權限會提示並自動暫停。
 到「系統設定 → 隱私權與安全性 → 輔助使用」，授權啟動此工具的終端機，或依系統顯示授權 `horizon-mouse`。
-需要手動加入輔助程式時，其位置為本專案的 `native/bin/horizon-mouse`。
+需要手動加入輔助程式時，從專案目錄執行的版本位於 `native/bin/horizon-mouse`。全域安裝的版本可執行 `npm root -g` 查詢套件目錄，再開啟該目錄下的 `horizon-nudge/native/bin/horizon-mouse`。
 授權後重新開啟終端機／工具，再按空白鍵開始。原生程式重新編譯後，可能需要重新授權。
 
 只檢查權限、前景與游標條件，不移動滑鼠也不觸發權限提示：
