@@ -8,3 +8,6 @@ native/.build/
 .env.*
 !.env.example
 *.log
+
+# Ignore package tarballs
+*.tgz
